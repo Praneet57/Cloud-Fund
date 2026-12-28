@@ -1,84 +1,40 @@
-# CloudFund — Chit Fund Bidding System
+# CloudFund
 
-A simple Django web app for managing chit fund auctions (bidding rounds).
+A Django simulation of a chit fund auction. Each round collects bids from active participants. When the round closes, the highest bidder wins and leaves the pool for subsequent rounds.
 
----
+## Run locally
 
-## Quick Setup
+With Python 3.10 or newer and an active virtual environment, run the following commands.
 
-```bash
-# 1. Clone / copy the project folder
-cd cloudfund
-
-# 2. Install Django
-pip install django
-
-# 3. Run migrations
-python manage.py makemigrations
+```sh
+git clone https://github.com/Praneet57/Cloud-Fund.git
+cd Cloud-Fund
+python -m pip install -r requirements.txt
+python manage.py makemigrations fund
 python manage.py migrate
-
-# 4. (Optional) Create admin user
-python manage.py createsuperuser
-
-# 5. Start server
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000
+Open the [dashboard](http://127.0.0.1:8000/). To use Django admin, run `python manage.py createsuperuser`.
 
----
+## Try a round
 
-## How It Works
+1. Register three fictional participants through **Join Fund**. Use distinct sample wallet addresses.
+2. Select **Start New Round** on the dashboard and submit different bids from the bidding page.
+3. Select **End Round**. Check the winner in the round history and confirm that only the other two participants are active for the next round.
 
-1. Participants join using **Join Fund** (name + wallet address).
-2. Agent clicks **Start New Round** from the Dashboard.
-3. Each participant places a bid on the **Bidding** page.
-4. Agent clicks **End Round** — highest bidder wins the chit.
-5. Winner is marked inactive (they've received the fund).
-6. Repeat until one participant is left.
+## Data model
 
----
+The [models](fund/models.py) link each bid to a participant and a bidding round. A round stores its winner, and the participant’s active flag controls eligibility. The [views](fund/views.py) implement the selection and update both records.
 
-## Project Structure
+## Routes
 
-```
-cloudfund/
-├── manage.py
-├── cloudfund/          ← project config
-│   ├── settings.py
-│   └── urls.py
-└── fund/               ← main app
-    ├── models.py       ← Participant, BiddingRound, Bid
-    ├── views.py        ← all view logic
-    ├── urls.py         ← URL routing
-    ├── admin.py        ← admin registration
-    └── templates/
-        └── fund/
-            ├── base.html
-            ├── home.html
-            ├── join.html
-            ├── participants.html
-            └── bidding.html
-```
-
----
-
-## Models
-
-- **Participant** — name, wallet_address, is_active, joined_at
-- **BiddingRound** — round_number, is_active, winner (FK), started_at, ended_at
-- **Bid** — participant (FK), bidding_round (FK), bid_amount, placed_at
-
----
-
-## URL Routes
-
-| URL | View | Purpose |
-|---|---|---|
-| `/` | home | Dashboard |
-| `/join/` | join_fund | Join the fund |
-| `/participants/` | participants | List all participants |
-| `/bidding/` | bidding | Place bids |
-| `/start-round/` | start_round | Agent starts a round |
-| `/end-round/` | end_round | Agent ends a round |
-| `/admin/` | Django admin | DB management |
+| Path | Purpose |
+| --- | --- |
+| `/` | Dashboard and round history |
+| `/join/` | Register a participant |
+| `/participants/` | View participants |
+| `/bidding/` | Submit a bid |
+| `/start-round/` | Start the next round |
+| `/end-round/` | Select the highest bidder and close the round |
+| `/admin/` | Django admin |
